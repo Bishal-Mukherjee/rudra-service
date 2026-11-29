@@ -1,36 +1,41 @@
-app = "rudra-app-service"
-primary_region = "sin"
-kill_signal = "SIGINT"
-kill_timeout = "10s"
+# fly.toml app configuration file generated for rudra-app-service on 2026-11-29T15:19:25+05:30
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'rudra-app-service'
+primary_region = 'sin'
+kill_signal = 'SIGINT'
+kill_timeout = '10s'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
 
 [env]
-  NODE_ENV = "production"
-  PORT = "8080"
+  NODE_ENV = 'production'
+  PORT = '8080'
 
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 1
-  processes = ["app"]
+  processes = ['app']
 
   [http_service.concurrency]
-    type = "requests"
-    soft_limit = 200
+    type = 'requests'
     hard_limit = 250
+    soft_limit = 200
 
   [[http_service.checks]]
-    grace_period = "15s"
-    interval = "15s"
-    method = "GET"
-    timeout = "2s"
-    path = "/health"
+    interval = '15s'
+    timeout = '2s'
+    grace_period = '15s'
+    method = 'GET'
+    path = '/health'
 
 [[vm]]
-  cpu_kind = "shared"
+  memory = '512mb'
+  cpu_kind = 'shared'
   cpus = 1
-  memory = "512mb"
