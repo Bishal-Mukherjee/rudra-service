@@ -8,11 +8,11 @@ This is the backend service that powers the mobile app used by volunteers to rep
 
 - **Node.js**
 - **Express.js + TypeScript**
-- **PostgreSQL (AWS RDS)**
-- **AWS S3 (Storage)**
+- **PostgreSQL (Supabase / RDS)**
+- **Supabase Storage**
 - **Redis (Caching)**
 - **Twilio (SMS Verification)**
-- **Docker** & **Vercel** (Deployment)
+- **Docker** & **Fly.io** (Deployment)
 
 ---
 
@@ -69,16 +69,15 @@ This is the backend service that powers the mobile app used by volunteers to rep
 ├── .eslintrc.js
 ├── .gitignore
 ├── .prettierrc
-├── docker-compose.yml
 ├── Dockerfile
+├── fly.toml
 ├── nodemon.json
 ├── package.json
 ├── README.md
 ├── tsconfig.json
-├── vercel.json
 └── .github/
     └── workflows/
-        └── docker-image.yml
+        └── fly-deploy.yml
 ```
 
 ---
@@ -92,12 +91,7 @@ This is the backend service that powers the mobile app used by volunteers to rep
    ```
 
 2. **Configure environment:**
-   - Add `.env` and fill in required values (DB, Redis, Twilio, AWS S3, etc).
-   - Download the RDS CA cert for local SSL connections:
-     ```sh
-     npm run setup:certs
-     ```
-     This saves `global-bundle.pem` to `./certs/` (gitignored). Docker images fetch the cert automatically at build time.
+   - Add `.env.development` or `.env.staging` and fill in required values (DB, Redis, Twilio, Supabase, etc).
 
 3. **Run in development:**
 
@@ -118,12 +112,20 @@ This is the backend service that powers the mobile app used by volunteers to rep
 
 ---
 
-## 🐳 Docker
+## Fly.io
 
-- Build and run with Docker Compose:
-  ```sh
-  docker-compose up --build
-  ```
+One-time setup:
+
+```sh
+fly auth login
+fly apps create rudra-app-service
+fly secrets set --stage KEY=value
+fly deploy
+```
+
+Pushes to `main` deploy with GitHub Actions. Add a repository secret named `FLY_API_TOKEN` (`fly tokens create deploy -a rudra-app-service`).
+
+The image listens on `0.0.0.0:$PORT` (Fly sets `PORT` to 8080). Machine health checks `GET /health`. Runtime secrets are injected by Fly; they are not baked into the image. `NODE_ENV=production` is set in `fly.toml`, so `.env.development` and `.env.staging` are not loaded in the cloud.
 
 ---
 
@@ -148,7 +150,7 @@ This is the backend service that powers the mobile app used by volunteers to rep
   - Auth (OTP via Twilio)
   - Sighting & Reporting (CRUD)
   - Species, Region, Tier, Module, Notifications
-  - File uploads (AWS S3)
+  - File uploads (Supabase Storage)
 
 ### 📚 API Documentation (Swagger)
 
