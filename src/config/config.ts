@@ -17,7 +17,6 @@ interface Config {
     password: string;
     ssl: boolean;
     poolMax: number;
-    caCertPath: string;
   };
   redis: {
     username: string;
@@ -56,8 +55,7 @@ const dbConfig = () => {
     !process.env.DB_PORT ||
     !process.env.DB_NAME ||
     !process.env.DB_USER ||
-    !process.env.DB_PASSWORD ||
-    !process.env.RDS_CA_CERT_PATH
+    !process.env.DB_PASSWORD
   ) {
     throw new Error("Missing database configuration");
   }
@@ -70,7 +68,6 @@ const dbConfig = () => {
     password: process.env.DB_PASSWORD,
     ssl: process.env.DB_SSL !== "false",
     poolMax: Number(process.env.DB_POOL_MAX) || 10,
-    caCertPath: process.env.RDS_CA_CERT_PATH,
   };
 };
 
@@ -159,7 +156,7 @@ const getOllamaConfig = () => {
 };
 
 export const config: Config = {
-  port: Number(process.env.SERVER_PORT) || 8080,
+  port: Number(process.env.PORT || process.env.SERVER_PORT) || 8080,
   jwtSecret: process.env.JWT_SECRET || "secret",
   db: dbConfig(),
   redis: redisConfig(),

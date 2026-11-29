@@ -1,6 +1,8 @@
 // path alias configuration
 import "./alias";
 
+import fs from "fs";
+import path from "path";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -13,9 +15,19 @@ import { swaggerSpec } from "@/config/swagger";
 import { rateLimiter } from "@/utils/rate-limit";
 import { router as apiRoutes } from "@/routes";
 import { errorHandler } from "@/middlewares/error-handler";
-import packageJson from "../package.json";
+
+const packageJson = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8"),
+) as { version: string };
 
 const app = express();
+
+// Fly.io terminates TLS and forwards the client address.
+app.set("trust proxy", 1);
+
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 // Middlewares
 app.use(cors());
@@ -91,10 +103,23 @@ app.use(errorHandler);
 
 const port = config.port;
 
-app.listen(port, () => {
+const server = app.listen(port, "0.0.0.0", () => {
   console.info(
     `🚀 Server started
 🔸 Environment : ${process.env.NODE_ENV}
-🔹 Listening on : http://localhost:${port}`,
+🔹 Listening on : http://0.0.0.0:${port}`,
   );
 });
+
+const shutdown = (signal: string) => {
+  console.info(`Shutting down (${signal})`);
+  server.close(() => {
+    Promise.allSettled([pool.end(), redisClient.quit()]).finally(() => {
+      process.exit(0);
+    });
+  });
+  setTimeout(() => process.exit(1), 10000).unref();
+};
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
