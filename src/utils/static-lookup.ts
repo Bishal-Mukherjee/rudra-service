@@ -1,0 +1,14 @@
+import { config } from "@/config/config";
+import {
+  getLookupObjectPath,
+  getStorageObjectJson,
+} from "@/utils/storage-client";
+
+export const getStaticLookup = async (fileName: string): Promise<any> => {
+  if (!fileName) return null;
+
+  return getStorageObjectJson(
+    config.storage.bucket,
+    getLookupObjectPath(fileName),
+  );
+};
