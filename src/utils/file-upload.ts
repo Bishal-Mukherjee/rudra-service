@@ -61,7 +61,7 @@ export const uploadFileToStorage = async (
 
     return {
       success: true,
-      filePath: `${bucket}/${objectPath}`,
+      filePath: objectPath,
     };
   } catch (err) {
     console.log(err);
